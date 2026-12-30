@@ -1,0 +1,108 @@
+name: repository-harness
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: '3.x', shell: bash }
+          # "powershell" is Windows PowerShell 5.1, the version shipped with Windows.
+          - { os: windows-latest, python: '3.x', shell: powershell }
+          # Before Python 3.15, Windows does not default to UTF-8 for text I/O.
+          - { os: windows-latest, python: '3.11', shell: powershell }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Includes the tags, which show whether there was a release.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run repository harness
+        run: python scripts/harness.py
+        env:
+          PYTHONIOENCODING: utf-8 # GitHub reads the log as UTF-8; Windows does not default to it.
+      - name: Run harness tests
+        run: python -m unittest discover -s scripts/tests -v
+
+  # Runs the commands declared in verify_commands (policy/project-state.json); passes while there are none.
+  project-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest] # Remove a system that the project does not support.
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Includes the tags, which show whether there was a release.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+      # Set up your runtime and install the project dependencies here when needed.
+      - name: Run the project tests
+        run: python scripts/harness.py --run-tests
+        env:
+          PYTHONIOENCODING: utf-8
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # A secret stays exposed in the history after it is deleted.
+      # Go checks the download against the public checksum database (sum.golang.org).
+      # Dependabot does not update this version; see docs/TESTING.md.
+      - name: Install gitleaks
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Scan the full history for secrets
+        run: '"$(go env GOPATH)/bin/gitleaks" git --redact --verbose --no-banner .'
+
+  # Checks the template's own scripts. Skipped in projects created from the template.
+  lint:
+    if: github.repository == 'oigorbrito/template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+      # Dependabot does not update this version; see docs/TESTING.md.
+      - name: Check style, likely bugs, and insecure patterns
+        run: |
+          python -m pip install --only-binary :all: ruff==0.17.8
+          python -m ruff check --output-format github scripts
+
+  # Report only: duplication is a hint, not a defect, so it never blocks a merge.
+  # Covers many languages; files in a language jscpd does not know are skipped.
+  duplication:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Report duplicated code
+        run: |
+          npx --yes --ignore-scripts jscpd@5.4.4 . --ignore "**/*.md" --reporters console-full,markdown --output "$RUNNER_TEMP/jscpd"
+          cat "$RUNNER_TEMP"/jscpd/*.md >> "$GITHUB_STEP_SUMMARY"
+
+  # Single check required by branch protection; fails unless all tests, the secret scan, and the lint (where it applies) passed.
+  verify:
+    needs: [tests, project-tests, secrets, lint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all tests and the secret scan to pass
+        run: test "${{ needs.tests.result }} ${{ needs.project-tests.result }} ${{ needs.secrets.result }}" = "success success success"
+      - name: Require the lint to pass or not apply
+        run: test "${{ needs.lint.result }}" = "success" || test "${{ needs.lint.result }}" = "skipped"

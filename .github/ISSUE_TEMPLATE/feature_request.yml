@@ -1,0 +1,40 @@
+name: "Pedido de funcionalidade ou mudança"
+description: "Proponha uma nova capacidade ou melhoria técnica com critérios mensuráveis."
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Toda proposta deve definir critérios de aceitação claros e verificáveis.
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problema ou caso de uso"
+      description: "Que problema isto resolve ou que capacidade adiciona?"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Solução proposta"
+      description: "Descrição técnica da abordagem sugerida."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: "Critérios de aceitação verificáveis"
+      description: "Como saberemos, com evidência, que a tarefa está completa e correta?"
+      placeholder: |
+        - [ ] Os testes automatizados rodam e passam.
+        - [ ] O verificador do repositório não mostra novos GAPs.
+        - [ ] A documentação relevante foi atualizada.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternativas consideradas"
+      description: "Outras abordagens avaliadas e os motivos para não escolhê-las."
+    validations:
+      required: false

@@ -1,0 +1,50 @@
+name: "Relato de defeito"
+description: "Relate um defeito com evidência observável e reproduzível."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Regra de evidência:** *IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED*.
+        Descreva o defeito com evidência concreta (logs, comandos executados, saída do terminal).
+  - type: textarea
+    id: description
+    attributes:
+      label: "Descrição do problema"
+      description: "Uma explicação clara e curta do comportamento inesperado."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "Passos para reproduzir"
+      description: "Passos, comandos ou chamadas exatos que foram executados."
+      placeholder: |
+        1. Rodar o comando '...'
+        2. Enviar os dados '...'
+        3. Observar o erro '...'
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Evidência observada (logs / saída)"
+      description: "Cole logs do terminal, stack traces ou a saída do verificador."
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Comportamento esperado"
+      description: "O que deveria ter acontecido segundo a especificação."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "Ambiente e versões"
+      description: "Sistema operacional, versão do runtime, branch ou SHA do commit."
+      placeholder: "Linux/Windows, versão do runtime, commit abc1234"
+    validations:
+      required: false

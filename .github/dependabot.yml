@@ -1,0 +1,12 @@
+# Weekly pull request that updates the pinned GitHub Actions. Nothing is merged automatically.
+# Add your stack's package-ecosystem (e.g. npm, pip, gomod, cargo, nuget) when needed.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]

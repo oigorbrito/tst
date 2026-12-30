@@ -1,6 +1,4 @@
-# Template de repositório orientado por evidências
-
-*[Read this in English](template-i18n/en/README.md)*
+# tst
 
 Este repositório é um **ponto de partida**, não uma afirmação de maturidade ou conformidade.
 
@@ -12,18 +10,6 @@ O objetivo é iniciar qualquer repositório novo (em qualquer linguagem ou stack
 - gatilhos explícitos de maturidade e de lançamento;
 - relatório que nunca trata a falta de evidência como aprovação (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
 - um caminho claro para controles mais fortes, conforme requisitos definidos externamente passem a valer.
-
-<!-- template-only -->
-## Como obter, dar retorno e contribuir
-
-1. Abra https://github.com/oigorbrito/template, clique em *Use this template* e depois em *Create a new repository*.
-2. Clone o repositório criado e siga os primeiros passos abaixo. É preciso ter Git e Python 3.11 ou mais novo.
-3. Confira o resultado com `python scripts/harness.py`.
-
-As opções, os códigos de saída e os arquivos usados por cada script estão em `docs/SCRIPTS.md`.
-
-Para relatar um defeito ou sugerir uma melhoria no template, abra uma issue em https://github.com/oigorbrito/template/issues. Para propor uma mudança, siga `CONTRIBUTING.md`.
-<!-- /template-only -->
 
 ## Verificação canônica
 
@@ -57,9 +43,7 @@ Ou siga estes passos manualmente (os documentos continuam em português):
 
 ## Propósito do projeto
 
-**STATUS: UNDEFINED**
 
-Descreva o projeto aqui antes de considerar a implementação estabelecida.
 
 ## Uso básico
 
